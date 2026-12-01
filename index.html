@@ -458,6 +458,13 @@
                 <svg class="mi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                 <span>CSE Floor Plan</span>
             </button>
+
+            <button class="nav-btn" id="btn-trail34"
+                onclick="switchTab('trail34', this, 'The Trail to 34 — Gate-to-Block Wayfinding Prototype')">
+                <svg class="mi" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path><path d="M4 12h11"></path><circle cx="19" cy="12" r="2"></circle></svg>
+                <span>Trail to 34</span>
+                <span class="nav-badge">CP4</span>
+            </button>
         </nav>
 
         <div class="system-status">
@@ -773,6 +780,7 @@
                 let targetSrc = 'lpu-smart-campus (1).html';
                 if (tab === 'iot3d') targetSrc = 'smart-campus (2).html';
                 if (tab === 'csefloor') targetSrc = 'lpu-campus (2).html';
+                if (tab === 'trail34') targetSrc = 'trail-to-34.html';
 
                 if (currentActiveModule !== targetSrc) {
                     loader.classList.add('show');

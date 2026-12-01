@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Trail to 34 — Gate-to-Block Wayfinding Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0b0f19;
+    --surface: #121826;
+    --surface2: #1a2234;
+    --border: #263147;
+    --primary: #3b82f6;
+    --accent: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --font: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 24px;
+  }
+  .container { max-width: 1180px; margin: 0 auto; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #121c33, #0f172a);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, .15);
+    color: var(--accent);
+    border: 1px solid rgba(245, 158, 11, .35);
+    margin-bottom: 8px;
+  }
+  .hero h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
+  .hero p { color: var(--muted); font-size: 13.5px; max-width: 680px; margin-top: 6px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+    transition: all .15s ease;
+  }
+  .btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.primary:hover { background: #2563eb; }
+  .btn.amber { background: var(--accent); border-color: var(--accent); color: #111827; }
+  .btn.amber:hover { background: #d97706; }
+  .mi { font-family: 'Material Icons Round'; font-size: 18px; }
+
+  /* Mode Switch */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 20px;
+  }
+  .mode-pills {
+    display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 4px; gap: 4px;
+  }
+  .mode-pill {
+    padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+    color: var(--muted); cursor: pointer; border: none; background: transparent;
+  }
+  .mode-pill.active { background: var(--primary); color: #fff; }
+  .mode-pill.exam.active { background: var(--accent); color: #111827; }
+
+  /* Stepper */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .step-tab {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 8px; text-align: center; cursor: pointer; transition: all .15s;
+  }
+  .step-tab:hover { border-color: var(--primary); }
+  .step-tab.active {
+    background: rgba(59, 130, 246, .14);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, .35);
+  }
+  .step-num {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--primary);
+  }
+  .step-name { font-size: 11.5px; font-weight: 600; margin-top: 3px; color: var(--text); }
+
+  /* Main Stage */
+  .stage {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+  /* Physical Sign Mockups */
+  .sign-preview {
+    background: #f8fafc; color: #0f172a; border-radius: 12px; padding: 20px;
+    border: 4px solid #1e293b; box-shadow: 0 14px 30px rgba(0,0,0,.35);
+    min-height: 290px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .sign-header {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 3px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  .sign-tag {
+    background: #0f172a; color: #f8fafc; font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 6px; letter-spacing: .5px; text-transform: uppercase;
+  }
+  .sign-tag.exam { background: #d97706; color: #fff; }
+  .sign-big { font-size: 32px; font-weight: 800; letter-spacing: -0.6px; color: #0f172a; }
+  .sign-sub { font-size: 15px; font-weight: 600; color: #334155; margin-top: 4px; }
+  .sign-meta {
+    display: flex; align-items: center; gap: 14px; margin-top: 14px;
+    font-family: var(--mono); font-size: 13px; font-weight: 700; color: #1d4ed8;
+  }
+  .sign-footer {
+    margin-top: 16px; padding-top: 10px; border-top: 2px dashed #cbd5e1;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 12px; color: #475569;
+  }
+  .qr-box {
+    width: 54px; height: 54px; border: 2px solid #0f172a; border-radius: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px; background: #fff;
+    flex-shrink: 0;
+  }
+  .qr-box span { background: #0f172a; border-radius: 1px; }
+  .qr-box span.w { background: transparent; }
+
+  .route-steps-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .route-steps-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: #e2e8f0; padding: 8px 10px; border-radius: 8px; font-size: 13px; color: #0f172a; font-weight: 500;
+  }
+  .step-pill {
+    width: 22px; height: 22px; border-radius: 50%; background: #1d4ed8; color: #fff;
+    font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  .script-box {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; font-size: 13px; color: var(--text); margin-top: 12px;
+  }
+  .script-box strong { color: var(--accent); }
+
+  /* Research Matrix */
+  .matrix-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;
+  }
+  .matrix-item {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+  }
+  .matrix-item .prob { font-size: 12.5px; font-weight: 700; color: #fca5a5; margin-bottom: 4px; }
+  .matrix-item .evid { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .matrix-item .resp { font-size: 12.5px; color: #6ee7b7; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .stepper { grid-template-columns: repeat(4, 1fr); }
+    .stage { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .stepper { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .toolbar, .stepper, .hero-actions, .no-print { display: none !important; }
+    .card, .hero { border-color: #cbd5e1; background: #fff; color: #000; }
+    .sign-preview { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-badge">Team 8 · P10 · CP4 Prototype</div>
+      <h1>Which Block is 34? — The Trail to 34</h1>
+      <p>Gate-to-Block Wayfinding System for First-Time Visitors &amp; Newcomers at LPU, paired with the Phase 2 Digital Campus Navigator (Map, Indoor Floor Plan, 3D View &amp; 360° Room Tours).</p>
+    </div>
+    <div class="hero-actions no-print">
+      <button class="btn primary" onclick="launchDigitalApp('explore')"><span class="mi">map</span>Open Phase 2 Map</button>
+      <button class="btn amber" onclick="launchDigitalApp('csefloor')"><span class="mi">layers</span>Block 34 / CSE Floor Plan</button>
+      <button class="btn" onclick="window.print()"><span class="mi">print</span>Print Prototype Kit</button>
+    </div>
+  </section>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar no-print">
+    <div class="mode-pills">
+      <button class="mode-pill active" id="pill-visitor" onclick="setMode('visitor')">Visitor / Parent Mode</button>
+      <button class="mode-pill exam" id="pill-exam" onclick="setMode('exam')">Exam-Day Mode</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn" onclick="prevStep()"><span class="mi">arrow_back</span>Prev</button>
+      <span id="step-counter" style="font-family:var(--mono);font-size:12.5px;color:var(--muted);">Step 1 / 7</span>
+      <button class="btn" onclick="nextStep()">Next<span class="mi">arrow_forward</span></button>
+    </div>
+  </div>
+
+  <!-- 7-STEP PROTOTYPE PATH -->
+  <div class="stepper no-print" id="stepper"></div>
+
+  <!-- INTERACTIVE STAGE -->
+  <div class="stage">
+    <div class="card">
+      <div class="card-title"><span class="mi" style="color:var(--accent)">signpost</span>Physical / Paper Prototype Sign Mockup</div>
+      <div class="sign-preview" id="sign-preview"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="mi" style="color:var(--primary)">psychology</span>Why This Step Matters &amp; Field Action</div>
+      <div id="step-details"></div>
+      <div class="script-box">
+        <strong>Standard Guard / Helper Script:</strong>
+        <p id="guard-script" style="margin-top:6px;color:var(--muted)"></p>
+        <button class="btn no-print" style="margin-top:10px;padding:6px 12px;font-size:12px" onclick="copyScript()"><span class="mi" style="font-size:15px">content_copy</span>Copy Script</button>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap" class="no-print">
+        <button class="btn primary" onclick="launchDigitalApp('explore', 'b34')"><span class="mi">location_on</span>Show Block 34 on Live Map</button>
+        <button class="btn" onclick="launchDigitalApp('tours')"><span class="mi">360</span>Open 360° Classroom View</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESEARCH EVIDENCE -> TRAIL RESPONSE -->
+  <div class="card">
+    <div class="card-title"><span class="mi" style="color:var(--green)">fact_check</span>Research Evidence → Trail to 34 + Phase 2 App Mapping</div>
+    <div class="matrix-grid">
+      <div class="matrix-item">
+        <div class="prob">Signs missing, hidden or unclear</div>
+        <div class="evid">9/22 stuck respondents; small, high plates; signs behind plants.</div>
+        <div class="resp">→ Eye-level "34 – CSE" boards, blade signs, clear sightlines.</div>
+      </div>
+      <div class="matrix-item">
+        <div class="prob">Numbers mean nothing to newcomers</div>
+        <div class="evid">7/22 stuck; block numbers not in logical sequence.</div>
+        <div class="resp">→ Department name + landmark on every sign &amp; directory.</div>
+      </div>
+      <div class="matrix-item">
+        <div class="prob">Google Maps stops at the road</div>
+        <div class="evid">6/22 stuck; persona Rohan relies on Google Maps.</div>
+        <div class="resp">→ On-site arrow trail + "You are here" boards + Phase 2 App.</div>
+      </div>
+      <div class="matrix-item">
+        <div class="prob">First visit to an exam block, no room direction</div>
+        <div class="evid">8/22 stuck; lost 10–15 min before class/exam.</div>
+        <div class="resp">→ Exam-day route card + floor-wise lobby board + indoor map.</div>
+      </div>
+      <div class="matrix-item">
+        <div class="prob">People must keep asking &amp; answers differ</div>
+        <div class="evid">Different directions from different guards/students.</div>
+        <div class="resp">→ One standard 5-step route card &amp; matching guard script.</div>
+      </div>
+      <div class="matrix-item">
+        <div class="prob">Facade looks like others &amp; path stress</div>
+        <div class="evid">Main entrance unclear; no reassurance on long walkways.</div>
+        <div class="resp">→ Distinct "Main Entrance" canopy + distance/time at junctions.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STEPS = [
+  {
+    num: 1,
+    short: 'Gate Map',
+    tag: 'Step 1 · Main Gate "You Are Here" Board',
+    title: 'YOU ARE HERE: LPU Main Gate',
+    subtitle: 'Highlighted Trail to Block 34 – School of CSE',
+    dist: '680 m total',
+    time: '8 min walk',
+    landmarks: ['Main Gate', 'Uni Mall', 'Central Library', 'Block 34 – CSE'],
+    why: 'Visitors and newcomers get confused right at the gate because Google Maps stops at the highway road. A large eye-level "You Are Here" board shows the full trail with named landmarks before they start walking.',
+    scriptVisitor: '"Walk straight past Uni Mall, keep Central Library on your right, and follow the blue Trail-to-34 arrows straight to Block 34 – CSE (about 8 minutes)."',
+    scriptExam: '"Exam candidates: follow the orange Exam-Day arrows past Uni Mall and Central Library to Block 34 – CSE. Check the lobby board inside for your exact room floor."'
+  },
+  {
+    num: 2,
+    short: 'Route Card',
+    tag: 'Step 2 · 5-Step Gate Route Card',
+    title: 'Pocket Route Card → Block 34 (CSE)',
+    subtitle: '5-Step Landmark Checklist (Visitor & Exam-Day Variants)',
+    dist: '5 Checkpoints',
+    time: '~8 min',
+    landmarks: ['1. Main Gate Entry', '2. Pass Uni Mall (2 min)', '3. Pass Central Library (5 min)', '4. Turn at Block 33/34 Junction (7 min)', '5. Block 34 Main Entrance (8 min)'],
+    why: 'Eliminates inconsistent verbal directions. Every guard, volunteer, and visitor uses the exact same 5-step card with landmarks.',
+    scriptVisitor: '"Take this 5-step route card—each landmark matches the boards along the path so you will not need to ask again."',
+    scriptExam: '"Here is the Exam-Day route card. Keep it handy—it lists all 5 landmarks and your building arrival time."'
+  },
+  {
+    num: 3,
+    short: 'First Arrow',
+    tag: 'Step 3 · First Junction Arrow Sign',
+    title: '→ BLOCK 34 – CSE (School of Computer Science)',
+    subtitle: 'Continue straight via Uni Mall walkway',
+    dist: '490 m ahead',
+    time: '6 min walk',
+    landmarks: ['Next waypoint: Uni Mall (180 m)'],
+    why: 'Long paths without signage cause anxiety and doubt. Distance + walking time at the very first junction reassures newcomers immediately.',
+    scriptVisitor: '"Stay on this main walkway past Uni Mall—you have about 6 minutes left to Block 34."',
+    scriptExam: '"Exam-Day Trail: keep moving straight past Uni Mall; 6 minutes to Block 34 – CSE."'
+  },
+  {
+    num: 4,
+    short: 'Landmarks',
+    tag: 'Step 4 · Named Landmark Junction Sign',
+    title: '↗ BLOCK 34 – CSE · Via Central Library & Gupta Canteen',
+    subtitle: 'Landmarks named on every sign instead of raw numbers',
+    dist: '210 m ahead',
+    time: '3 min walk',
+    landmarks: ['Central Library (on right)', 'Gupta Canteen (on left)'],
+    why: 'Block numbers alone are not in logical sequence for newcomers. Pairing block numbers with recognizable landmarks (food courts, library, parks) makes orientation effortless.',
+    scriptVisitor: '"Once you see Central Library, Block 34 – CSE is just 3 minutes ahead on the academic lane."',
+    scriptExam: '"Past Central Library, follow the Exam-Day arrows for 3 minutes straight to Block 34."'
+  },
+  {
+    num: 5,
+    short: 'Blade Sign',
+    tag: 'Step 5 · Eye-Level Blade Sign Near Block',
+    title: '◀ 34 – CSE · 50 m',
+    subtitle: 'Double-sided blade sign perpendicular to walkway',
+    dist: '50 m ahead',
+    time: '< 1 min walk',
+    landmarks: ['Clear sightline (plants/poles trimmed)'],
+    why: 'Field observations showed existing plates were high, sideways, or hidden behind plants. Eye-level blade signs face walkers directly from both directions.',
+    scriptVisitor: '"Look for the projecting eye-level 34 – CSE blade sign right ahead—turn in there."',
+    scriptExam: '"Turn at the 34 – CSE blade sign; the Main Entrance is 50 meters ahead."'
+  },
+  {
+    num: 6,
+    short: '34 – CSE Board',
+    tag: 'Step 6 · Eye-Level Building Board & Canopy',
+    title: 'BLOCK 34 — SCHOOL OF CSE',
+    subtitle: 'MAIN ENTRANCE (Distinct Canopy & High-Contrast Colour)',
+    dist: '0 m · Arrived',
+    time: 'Enter Lobby',
+    landmarks: ['Beside Block 33 (ECE) & Block 35'],
+    why: 'Academic facades look identical from outside. A large eye-level "34 – CSE" board plus a distinct "Main Entrance" canopy removes last-meter hesitation.',
+    scriptVisitor: '"You have arrived at Block 34 – CSE. Walk through the marked Main Entrance canopy into the lobby."',
+    scriptExam: '"Enter through the Main Entrance canopy—exam room lists and floor boards are right inside the lobby."'
+  },
+  {
+    num: 7,
+    short: 'Lobby & App',
+    tag: 'Step 7 · Floor-Wise Lobby Board + Phase 2 App',
+    title: 'BLOCK 34 LOBBY DIRECTORY & ROOM NAVIGATOR',
+    subtitle: 'Floor-wise room ranges (e.g., Room 205 → Floor 2, Left Wing) + QR to 360° & Indoor Map',
+    dist: 'Inside Building',
+    time: '1–2 min to room',
+    landmarks: ['F1: 101–108', 'F2: 201–208 (Room 205)', 'F3–F6: Labs & Lecture Halls'],
+    why: 'Completes the journey inside the building. Connects seamlessly to the Phase 2 Digital App (indoor floor map, live crowd levels, 3D campus view, and 360° room tour).',
+    scriptVisitor: '"Check the lobby floor board for your room, or scan the QR code to open the indoor map and 360° room view."',
+    scriptExam: '"Check your room number on the lobby board—for example, Room 205 is on Floor 2—or tap Block 34 Floor Plan above."'
+  }
+];
+
+let curStep = 0;
+let curMode = 'visitor';
+
+function renderStepper() {
+  const el = document.getElementById('stepper');
+  el.innerHTML = STEPS.map((s, i) => `
+    <button class="step-tab ${i === curStep ? 'active' : ''}" onclick="goStep(${i})">
+      <div class="step-num">STEP ${s.num}</div>
+      <div class="step-name">${s.short}</div>
+    </button>
+  `).join('');
+}
+
+function renderStage() {
+  const s = STEPS[curStep];
+  const isExam = curMode === 'exam';
+  document.getElementById('step-counter').textContent = `Step ${s.num} / ${STEPS.length}`;
+
+  const qrCells = Array.from({length: 16}, (_, i) => `<span class="${[1,3,5,6,9,10,12,14].includes(i) ? 'w' : ''}"></span>`).join('');
+
+  const listHtml = s.landmarks.map((lm, idx) => `
+    <li><span class="step-pill">${idx + 1}</span><span>${lm}</span></li>
+  `).join('');
+
+  document.getElementById('sign-preview').innerHTML = `
+    <div>
+      <div class="sign-header">
+        <span class="sign-tag ${isExam ? 'exam' : ''}">${isExam ? 'EXAM-DAY · ' : ''}${s.tag}</span>
+        <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:#475569">LPU · PILOT 34</span>
+      </div>
+      <div class="sign-big">${s.title}</div>
+      <div class="sign-sub">${s.subtitle}</div>
+      <div class="sign-meta">
+        <span>📏 ${s.dist}</span>
+        <span>⏱️ ${s.time}</span>
+      </div>
+      <ul class="route-steps-list">${listHtml}</ul>
+    </div>
+    <div class="sign-footer">
+      <div>
+        <strong>QR Digital Companion (Idea #18):</strong><br>
+        Scan for Phase 2 live walking route, indoor floor map &amp; 360° view.
+      </div>
+      <div class="qr-box" title="QR to Phase 2 Digital App">${qrCells}</div>
+    </div>
+  `;
+
+  document.getElementById('step-details').innerHTML = `
+    <p style="font-size:13.5px;color:var(--text);line-height:1.6">${s.why}</p>
+  `;
+  document.getElementById('guard-script').textContent = isExam ? s.scriptExam : s.scriptVisitor;
+}
+
+function goStep(i) { curStep = i; renderStepper(); renderStage(); }
+function nextStep() { goStep((curStep + 1) % STEPS.length); }
+function prevStep() { goStep((curStep - 1 + STEPS.length) % STEPS.length); }
+
+function setMode(m) {
+  curMode = m;
+  document.getElementById('pill-visitor').classList.toggle('active', m === 'visitor');
+  document.getElementById('pill-exam').classList.toggle('active', m === 'exam');
+  renderStage();
+}
+
+function copyScript() {
+  const txt = document.getElementById('guard-script').textContent;
+  navigator.clipboard?.writeText(txt).catch(() => {});
+}
+
+function launchDigitalApp(tab, bid) {
+  if (window.parent && window.parent !== window && typeof window.parent.switchTab === 'function') {
+    if (bid && typeof window.parent.viewOnMap === 'function') {
+      window.parent.viewOnMap('b34', 31.251599, 75.704132);
+      return;
+    }
+    const btnMap = { explore: 'btn-campus', tours: 'btn-360', csefloor: 'btn-csefloor', iot3d: 'btn-iot3d' };
+    const titleMap = {
+      explore: 'Campus Navigation & Indoor Explorer',
+      tours: 'Virtual Tours 360°',
+      csefloor: 'CSE Block Floor Navigator',
+      iot3d: 'Smart Campus Real-Time 3D IoT Dashboard'
+    };
+    window.parent.switchTab(tab, window.parent.document.getElementById(btnMap[tab]), titleMap[tab]);
+  } else {
+    const urlMap = {
+      explore: 'lpu-smart-campus (1).html',
+      tours: 'index.html',
+      csefloor: 'lpu-campus (2).html',
+      iot3d: 'smart-campus (2).html'
+    };
+    window.location.href = urlMap[tab] || 'index.html';
+  }
+}
+
+renderStepper();
+renderStage();
+</script>
+</body>
+</html>
